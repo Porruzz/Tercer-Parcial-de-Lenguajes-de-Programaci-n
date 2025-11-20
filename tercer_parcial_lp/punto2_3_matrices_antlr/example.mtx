@@ -1,0 +1,12 @@
+PROGRAM demo
+MATRIX A[2,3] = [[1,2,3],[4,5,6]];
+MATRIX B[3,2] = [[7,8],[9,10],[11,12]];
+
+// aquí solo declaramos C
+MATRIX C;
+
+// aquí hacemos el producto punto
+C = A * B;
+
+PRINT C;
+END

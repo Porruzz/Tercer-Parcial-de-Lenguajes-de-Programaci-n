@@ -1,0 +1,92 @@
+=== Gramática de atributos para mini-lenguaje SQL ===
+
+No terminales:
+  Programa, ListaSentencias, Sentencia, Select, Insert, Update, Delete, CreateDB, AlterDB, CreateTable, AlterTable, DropTable, CreateIndex, DropIndex, ListaCampos, ListaAsignaciones, OptWhere, Condicion, ExprComparacion, Valor, ListaValores, ListaColumnas, DefColumna
+
+Terminales:
+  SELECT, UPDATE, DELETE, INSERT, INTO, CREATE, ALTER, DROP, DATABASE, TABLE, INDEX, ON, FROM, WHERE, SET, VALUES, AND, OR, ID, NUM, STR, (, ), ,, =, ;
+
+Producciones:
+  Programa ::= ListaSentencias
+  ListaSentencias ::= Sentencia ; ListaSentencias
+  ListaSentencias ::= Sentencia ;
+  Sentencia ::= Select
+  Sentencia ::= Insert
+  Sentencia ::= Update
+  Sentencia ::= Delete
+  Sentencia ::= CreateDB
+  Sentencia ::= AlterDB
+  Sentencia ::= CreateTable
+  Sentencia ::= AlterTable
+  Sentencia ::= DropTable
+  Sentencia ::= CreateIndex
+  Sentencia ::= DropIndex
+  Select ::= SELECT ListaCampos FROM ID OptWhere
+  Insert ::= INSERT INTO ID ( ListaCampos ) VALUES ( ListaValores )
+  Update ::= UPDATE ID SET ListaAsignaciones OptWhere
+  Delete ::= DELETE FROM ID OptWhere
+  CreateDB ::= CREATE DATABASE ID
+  AlterDB ::= ALTER DATABASE ID
+  CreateTable ::= CREATE TABLE ID ( ListaColumnas )
+  AlterTable ::= ALTER TABLE ID DefColumna
+  DropTable ::= DROP TABLE ID
+  CreateIndex ::= CREATE INDEX ID ON ID ( ListaCampos )
+  DropIndex ::= DROP INDEX ID
+  ListaCampos ::= ID
+  ListaCampos ::= ID , ListaCampos
+  OptWhere ::= WHERE Condicion
+  OptWhere ::= ε
+  Condicion ::= ExprComparacion
+  Condicion ::= Condicion AND Condicion
+  Condicion ::= Condicion OR Condicion
+  ExprComparacion ::= ID = Valor
+  Valor ::= NUM
+  Valor ::= STR
+  ListaValores ::= Valor
+  ListaValores ::= Valor , ListaValores
+  ListaAsignaciones ::= ID = Valor
+  ListaAsignaciones ::= ID = Valor , ListaAsignaciones
+  ListaColumnas ::= DefColumna
+  ListaColumnas ::= DefColumna , ListaColumnas
+  DefColumna ::= ID ID
+
+Atributos por símbolo:
+  Programa: env
+  Sentencia: sql, ok
+  Select: sql, ok
+  Insert: sql, ok
+  Update: sql, ok
+  Delete: sql, ok
+  CreateDB: sql, ok
+  AlterDB: sql, ok
+  CreateTable: sql, ok
+  AlterTable: sql, ok
+  DropTable: sql, ok
+  CreateIndex: sql, ok
+  DropIndex: sql, ok
+  ListaCampos: sql, ok
+  OptWhere: sql, ok
+  Condicion: sql, ok
+  ExprComparacion: sql, ok
+  ListaValores: sql, ok
+  ListaAsignaciones: sql, ok
+  ListaColumnas: sql, ok
+  DefColumna: sql, ok
+  Valor: sql, ok, tipo
+  ID: lexema
+  NUM: valor
+  STR: valor
+
+Reglas semánticas (ejemplos):
+  -- Select
+     Select.sql := "SELECT " || ListaCampos.sql || " FROM " || ID.lexema || OptWhere.sql
+     Select.ok := TablaExiste(ID.lexema, Programa.env) ∧ ListaCampos.ok ∧ OptWhere.ok
+  -- Insert
+     Insert.sql := "INSERT INTO " || ID.lexema || "(" || ListaCampos.sql || ") VALUES(" || ListaValores.sql || ")"
+  -- Update
+     Update.sql := "UPDATE " || ID.lexema || " SET " || ListaAsignaciones.sql || OptWhere.sql
+  -- ExprComparacion
+     ExprComparacion.ok := CampoExiste(ID.lexema, Programa.env) ∧ TipoDe(ID.lexema, Programa.env) == Valor.tipo
+  -- CreateTable
+     CreateTable.sql := "CREATE TABLE " || ID.lexema || "(" || ListaColumnas.sql || ")"
+
